@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keuzes</title>
+    <link rel="icon" href="./img/faviconKeuze.png" />
+    <link rel="stylesheet" href="./keuze.css" />
+    <script>
+      function getQueryParam(param) {
+        let params = new URLSearchParams(window.location.search);
+        return params.get(param);
+      }
+
+      function loadParams() {
+        /// Sidebar
+        let sidebar = getQueryParam("sidebar");
+        if (sidebar == "1") {
+          document.getElementById("sidebar").style.display = "block";
+          if (window.innerWidth < 800) document.getElementById("sidebarCancel").style.display = "block";
+        } else {
+          document.getElementById("sidebar").style.display = "none";
+          document.getElementById("sidebarCancel").style.display = "none";
+        }
+
+        /// Table
+        let table = getQueryParam("table");
+        if (table == "1" || (table === null && sidebar != "1" && window.innerWidth >= 600)) {
+          document.getElementById("table").style.display = "block";
+          document.getElementById("map").classList.remove("full");
+          document.getElementById("map").classList.add("small");
+        }
+      }
+
+      window.onload = loadParams;
+    </script>
+    <script src="./js/panzoom.min.js"></script>
+  </head>
+  <body>
+    <div id="content">
+      <div id="map" class="full">
+        <a id="burgerMenuBtn">☰</a>
+        <a id="tableBtn">⌗</a>
+
+        <div id="sidebar" style="display: none">
+          <a id="satelliteBtn">◉</a>
+          <br />
+          <br />
+          <br />
+          <br />
+          <h3 class="sectionTitle">Vakken</h3>
+          <hr class="sectionDivider" />
+          <br />
+          <a id="selectAllVakken">select all</a>
+          <a id="deselectAllVakken">deselect all</a>
+          <br />
+          <div id="vakkenList"></div>
+        </div>
+
+        <div id="sidebarCancel" style="display: none"></div>
+
+        <svg width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="diagonalLines" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#171717" stroke-width="10" />
+              <line x1="10" y1="0" x2="10" y2="10" stroke="#202020" stroke-width="10" />
+            </pattern>
+            <pattern id="diagonalLinesLight" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#efefef" stroke-width="10" />
+              <line x1="10" y1="0" x2="10" y2="10" stroke="#dfdfdf" stroke-width="10" />
+            </pattern>
+          </defs>
+        </svg>
+
+        <div id="movableMap">
+          <svg id="jordanMap0" class="floorMap" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg" style="display: none">
+            <path id="bg" d="M0,0 L720,0 L720,720 L0,720"></path>
+
+            <path class="outline" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+            <path class="dark" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+
+            <!-- <path class="dark" d="M Z"></path>
+            <path class="dark" d="M486,410 L486,435 L460,439 L445,441 L442,410 Z"></path>
+            <path class="dark" d="M321,410 L321,457 L331,457 L331,707 L220,707 L220,457 L212,457 L212,377 L112,377 L112,369 L82,369 L82,358 L61,358 L61,308 L81,308 L81,157 L150,157 L150,135 L170,135 L170,119 L252,119 L252,313 L273,313 L273,319 Z"></path>
+            <path class="dark" d="M486,410 L505,405 L505,413 L544,405 L544,413 L582,405 L582,413 L621,405 L612,331 L486,331 Z"></path>
+            <path class="dark" d="M660,351 L668,351 L665,321 L660,321 Z"></path>
+            <path class="dark" d="M464,70 L450,70 L450,20 L368,20 L368,45 L331,45 L331,20 L250,20 L250,87 L410,87 L410,319 L464,319 Z"></path> -->
+
+            <path class="gang" d="M324,398 L324,371 L415,371 L415,344 L467,344 L435,344 L435,317 L480,317 L480,218 L499,218 L499,227 L489,227 L489,317 L502,317 L502,398 Z M480,148 L480,94 L499,94 L499,148 Z"></path>
+
+            <path class="lokaal" id="K4" d="M257,371 L257,317 L346,317 L346,371 Z"></path>
+            <path class="lokaal" id="K3" d="M346,371 L346,317 L415,317 L415,371 Z"></path>
+
+            <path class="other" d="M415,344 L415,317 L435,317 L435,344 Z"></path>
+            <path class="other" d="M257,398 L257,371 L324,371 L324,398 Z"></path>
+
+            <path class="lokaal" id="Mediatheek" d="M502,328 L502,317 L531,317 L521,317 L521,305 L543,305 L543,317 L543,273 L702,273 L708,319 L703,319 L703,396 L656,401 L646,328 Z"></path>
+
+            <path class="lokaal over" id="K0" d="M543,290 L543,273 L680,273 L680,290 Z"></path>
+
+            <path class="lokaal over" id="K1" d="M680,319 L680,273 L702,273 L708,319 Z"></path>
+
+            <path class="lokaal over" id="K2" d="M656,401 L647,337 L703,337 L703,396 Z"></path>
+
+            <path class="other" d="M415,317 L415,273 L480,273 L480,317 Z"></path>
+            <path class="other" d="M489,317 L489,227 L499,227 L499,273 L521,273 L521,317 Z"></path>
+            <path class="other" d="M521,305 L521,273 L543,273 L543,305 Z"></path>
+
+            <path class="lokaal" id="K9" d="M499,273 L499,183 L543,183 L543,273 Z"></path>
+            <path class="lokaal" id="K9a" d="M480,218 L480,183 L499,183 L499,218 Z"></path>
+            <path class="lokaal" id="K10" d="M499,183 L499,136 L543,136 L543,183 Z"></path>
+            <path class="lokaal" id="K10a" d="M480,183 L480,148 L499,148 L499,183 Z"></path>
+            <path class="lokaal" id="K11" d="M499,136 L499,94 L543,94 L543,136 Z"></path>
+
+            <path class="stairs" d="M483,100 L486,100 L486,103 L489,103 L489,106 L492,106 L492,109 L495,109"></path>
+            <path class="stairs" d="M440,323 L443,323 L443,326 L446,326 L446,329 L449,329 L449,332 L452,332"></path>
+            <path class="stairsDark" d="M686,323 L689,323 L689,326 L692,326 L692,329 L695,329 L695,332 L698,332"></path>
+          </svg>
+
+          <svg id="jordanMap1" class="floorMap" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg" style="display: block">
+            <path id="bg" d="M0,0 L720,0 L720,720 L0,720"></path>
+
+            <path class="outline" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+            <path class="dark" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+
+            <path class="gang" d="M325,110 L325,94 L480,94 L480,116 L480,94 L499,94 L499,138 L489,138 L489,273 L497,273 L497,319 L504,319 L504,305 L543,305 L543,319 L530,319 L530,324 L502,330 L502,374 L391,374 L391,398 L368,398 L368,374 L368,398 L346,398 L346,374 L324,374 L324,382 L313,382 L313,374 L280,374 L280,369 L280,664 L261,664 L261,441 L257,441 L257,369 L73,369 L73,361 L37,361 L37,351 L257,351 L257,317 L280,317 L280,351 L280,317 L462,317 L453,317 L453,306 L462,306 L462,281 L453,281 L453,273 L470,273 L470,138 L464,138 L464,116 L415,116 L415,110 Z"></path>
+
+            <path class="lokaal" id="Veld" d="M543,640 v-48 a12,12 0 0 1 12,-12 h48 a12,12 0 0 1 12,12 v48 a12,12 0 0 1 -12,12 h-48 a12,12 0 0 1 -12,-12 Z"></path>
+
+            <path class="lokaal" id="U1" d="M629,640 v-48 a12,12 0 0 1 12,-12 h48 a12,12 0 0 1 12,12 v48 a12,12 0 0 1 -12,12 h-48 a12,12 0 0 1 -12,-12 Z"></path>
+
+            <path class="lokaal" id="M1" d="M229,48 L325,48 L325,110 L229,110 Z"></path>
+
+            <path class="lokaal" id="S1" d="M415,273 L415,205 L470,205 L470,273 Z"></path>
+            <path class="lokaal" id="S2" d="M415,205 L415,172 L470,172 L470,205 Z"></path>
+            <path class="lokaal" id="S3" d="M415,172 L415,116 L464,116 L464,138 L470,138 L470,172 Z"></path>
+            <path class="lokaal" id="S4" d="M366,94 L366,48 L437,48 L437,94 Z"></path>
+            <path class="lokaal" id="S4a" d="M325,94 L325,71 L366,71 L366,94 Z"></path>
+            <path class="lokaal" id="S4b" d="M437,48 L462,48 L462,94 L437,94 Z"></path>
+            <path class="lokaal" id="S5" d="M499,138 L499,94 L501,70 L546,75 L543,95 L543,138 Z"></path>
+            <path class="lokaal" id="S6" d="M489,138 L543,138 L543,161 L489,161 Z"></path>
+            <path class="lokaal" id="S7" d="M489,227 L489,161 L543,161 L543,227 Z"></path>
+            <path class="lokaal" id="S8" d="M489,273 L489,227 L543,227 L543,273 Z"></path>
+            <path class="lokaal" id="doka" d="M521,305 L521,273 L543,273 L543,305 Z"></path>
+            <!-- TIJDELIJKE NAAM -->
+
+            <path class="other" d="M497,319 L497,273 L521,273 L521,305 L504,305 L504,319 Z"></path>
+
+            <path class="lokaal" id="S9" d="M543,319 L543,273 L613,273 L613,319 Z"></path>
+
+            <path class="lokaal" id="A1" d="M613,319 L613,273 L657,273 L657,319 Z"></path>
+            <path class="lokaal" id="A2" d="M657,319 L657,273 L702,273 L708,319 Z"></path>
+
+            <path class="lokaal" id="Staula" d="M502,398 L502,330 L530,324 L530,319 L708,319 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 Z"></path>
+
+            <path class="other bathroom man" d="M415,317 L415,294 L462,294 L462,306 L453,306 L453,317 Z"></path>
+            <path class="other bathroom woman" d="M415,294 L415,273 L453,273 L453,281 L462,281 L462,294 Z"></path>
+
+            <path class="other" d="M473,424 L473,374 L502,374 L502,398 L504,420 Z"></path>
+            <path class="other" d="M455,427 L451,398 L449,374 L473,374 L473,424 Z"></path>
+            <path class="other" id="conciërge" d="M391,398 L391,374 L449,374 L451,398 Z"></path>
+
+            <path class="other" d="M313,398 L313,382 L324,382 L324,374 L346,374 L346,398 Z"></path>
+            <path class="other" d="M280,388 L280,374 L313,374 L313,388 Z"></path>
+
+            <path class="other bathroom man" d="M280,407 L280,388 L313,388 L313,412 L294,412 L294,407 Z"></path>
+            <path class="other" d="M280,415 L280,407 L294,407 L294,415 Z"></path>
+            <path class="other bathroom woman" d="M280,441 L280,415 L294,415 L294,412 L313,412 L313,441 Z"></path>
+
+            <path class="lokaal" id="T3" d="M280,486 L280,441 L325,441 L325,486 Z"></path>
+            <path class="lokaal" id="T3k" d="M242,486 L242,464 L261,464 L261,486 Z"></path>
+            <path class="lokaal" id="T4" d="M280,530 L280,486 L325,486 L325,530 Z"></path>
+            <path class="lokaal" id="T4k" d="M242,530 L242,508 L261,508 L261,530 Z"></path>
+            <path class="lokaal" id="T5" d="M280,575 L280,530 L325,530 L325,575 Z"></path>
+            <path class="lokaal" id="T5k" d="M242,575 L242,552 L261,552 L261,575 Z"></path>
+            <path class="lokaal" id="T6" d="M280,619 L280,575 L325,575 L325,619 Z"></path>
+            <path class="lokaal" id="T6k" d="M242,619 L242,597 L261,597 L261,619 Z"></path>
+            <path class="lokaal" id="T7" d="M280,664 L280,619 L325,619 L325,664 Z"></path>
+            <path class="lokaal" id="T7k" d="M242,664 L242,641 L261,641 L261,664 Z"></path>
+            <path class="lokaal" id="T8" d="M196,664 L196,619 L261,619 L261,641 L242,641 L242,664 Z"></path>
+            <path class="lokaal" id="T9" d="M196,619 L196,575 L261,575 L261,597 L242,597 L242,619 Z"></path>
+            <path class="lokaal" id="T10" d="M196,575 L196,530 L261,530 L261,552 L242,552 L242,575 Z"></path>
+            <path class="lokaal" id="T11" d="M196,530 L196,486 L261,486 L261,508 L242,508 L242,530 Z"></path>
+            <path class="lokaal" id="T12" d="M196,486 L196,441 L261,441 L261,464 L242,464 L242,486 Z"></path>
+            <path class="lokaal" id="T13" d="M188,441 L188,386 L192,386 L192,369 L257,369 L257,441 Z"></path>
+            <path class="lokaal" id="T14" d="M236,351 L236,312 L257,312 L257,351 Z"></path>
+
+            <path class="other evt-woman" d="M15,351 L15,308 L48,308 L48,351 Z"></path>
+            <path class="other" d="M48,351 L48,323 L74,323 L74,351 Z"></path>
+            <path class="other" d="M74,351 L74,323 L48,323 L48,308 L107,308 L107,323 L81,323 L81,351 Z"></path>
+            <path class="other" d="M81,351 L81,323 L107,323 L107,351 Z"></path>
+            <path class="other evt-man" d="M107,351 L107,308 L139,308 L139,351 Z"></path>
+            <path class="other" d="M117,308 L117,251 L139,251 L139,308 Z"></path>
+            <path class="other" d="M117,251 L117,191 L139,191 L139,251 Z"></path>
+            <path class="other" d="M117,191 L117,171 L114,171 L114,150 L139,150 L139,191 Z"></path>
+            <path class="other evt-woman" d="M139,351 L139,284 L171,284 L171,317 L176,317 L176,328 L187,328 L187,351 Z"></path>
+            <path class="other" d="M187,351 L187,328 L176,328 L176,317 L198,317 L198,351 Z"></path>
+            <path class="other" d="M171,317 L171,284 L203,284 L203,317 Z"></path>
+            <path class="other evt-man" d="M198,351 L198,317 L203,317 L203,284 L236,284 L236,351 Z"></path>
+            <path class="lokaal" id="L1" d="M139,284 L139,141 L232,141 L232,284 Z"></path>
+            <path class="lokaal" id="L2" d="M36,308 L36,171 L117,171 L117,308 Z"></path>
+
+            <path class="stairs" d="M483,100 L486,100 L486,103 L489,103 L489,106 L492,106 L492,109 L495,109"></path>
+            <path class="stairs" d="M440,323 L443,323 L443,326 L446,326 L446,329 L449,329 L449,332 L452,332"></path>
+            <path class="stairs" d="M263,323 L266,323 L266,326 L269,326 L269,329 L272,329 L272,332 L275,332"></path>
+            <path class="stairsDark" d="M686,323 L689,323 L689,326 L692,326 L692,329 L695,329 L695,332 L698,332"></path>
+          </svg>
+
+          <svg id="jordanMap2" class="floorMap" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg" style="display: none">
+            <path id="bg" d="M0,0 L720,0 L720,720 L0,720"></path>
+
+            <path class="outline" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+            <path class="dark" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+
+            <!-- <path class="dark" d="M523,269 L660,269 L668,351 L660,351 L660,405 L621,413 L621,405 L582,413 L582,405 L544,413 L544,405 L505,413 L505,269 Z"></path>
+            <path class="dark" d="M483,70 L484,43 L524,50 L522,70 Z"></path>
+            <path class="dark" d="M486,410 L486,435 L460,439 L445,441 L442,410 Z"></path>
+            <path class="dark" d="M321,410 L321,457 L331,457 L331,707 L220,707 L220,457 L212,457 L212,377 L112,377 L112,369 L82,369 L82,358 L61,358 L61,308 L81,308 L81,157 L150,157 L150,135 L170,135 L170,119 L252,119 L252,313 L273,313 L273,319 Z"></path> -->
+
+            <path class="gang" d="M257,371 L257,317 L280,317 L280,344 L413,344 L413,317 L461,317 L461,273 L480,273 L480,139 L461,139 L461,110 L277,110 L277,94 L480,94 L480,116 L480,94 L499,94 L499,317 L502,317 L502,371 Z"></path>
+
+            <path class="lokaal" id="G1" d="M414,94 L414,48 L462,48 L462,94 Z"></path>
+            <path class="lokaal" id="G2" d="M366,94 L366,48 L414,48 L414,94 Z"></path>
+            <path class="lokaal" id="G3" d="M325,94 L325,71 L366,71 L366,94 Z"></path>
+            <path class="lokaal" id="G4" d="M277,94 L277,48 L325,48 L325,94 Z"></path>
+            <path class="lokaal" id="G5" d="M229,110 L229,48 L277,48 L277,110 Z"></path>
+
+            <path class="lokaal" id="N1" d="M415,273 L415,227 L480,227 L480,250 L461,250 L461,273 Z"></path>
+            <path class="lokaal" id="N1k" d="M461,273 L461,250 L480,250 L480,273 Z"></path>
+            <path class="lokaal" id="N2" d="M415,227 L415,183 L480,183 L480,227 Z"></path>
+            <path class="lokaal" id="N3" d="M415,183 L415,139 L480,139 L480,183 Z"></path>
+            <path class="lokaal" id="N4" d="M415,139 L415,110 L461,110 L461,139 Z"></path>
+            <path class="lokaal" id="N5" d="M499,139 L499,94 L543,94 L543,139 Z"></path>
+            <path class="lokaal" id="N6" d="M499,183 L499,139 L543,139 L543,183 Z"></path>
+            <path class="lokaal" id="N7" d="M499,227 L499,183 L543,183 L543,227 Z"></path>
+            <path class="lokaal" id="N8" d="M499,273 L499,227 L543,227 L543,273 Z"></path>
+            <path class="lokaal" id="N9" d="M499,317 L499,273 L543,273 L543,317 Z"></path>
+
+            <path class="other bathroom woman" d="M415,273 L415,294 L461,294 L461,273 Z"></path>
+            <path class="other bathroom man" d="M415,317 L415,294 L461,294 L461,317 Z"></path>
+
+            <path class="bathroom" d="M398,344 L398,317 L413,317 L413,344 Z"></path>
+
+            <path class="lokaal" id="D1" d="M457,398 L457,371 L502,371 L502,398 Z"></path>
+            <path class="lokaal" id="D2" d="M413,398 L413,371 L457,371 L457,398 Z"></path>
+            <path class="lokaal" id="D3" d="M368,398 L368,371 L413,371 L413,398 Z"></path>
+            <path class="lokaal" id="D4" d="M346,398 L346,371 L368,371 L368,398 Z"></path>
+            <path class="lokaal" id="D5" d="M324,398 L324,371 L346,371 L346,398 Z"></path>
+            <path class="lokaal" id="D6" d="M280,398 L280,371 L324,371 L324,398 Z"></path>
+            <path class="lokaal" id="D7" d="M257,398 L257,371 L280,371 L280,398 Z"></path>
+            <path class="lokaal" id="D8" d="M280,344 L280,317 L324,317 L324,344 Z"></path>
+            <path class="lokaal" id="D9" d="M324,344 L324,317 L346,317 L346,344 Z"></path>
+            <path class="lokaal" id="D10" d="M346,344 L346,317 L368,317 L368,344 Z"></path>
+            <path class="lokaal" id="D11" d="M368,344 L368,317 L398,317 L398,344 Z"></path>
+            <path class="lokaal" id="D12" d="M502,398 L502,352 L531,352 L531,399 L523,400 L523,395 Z"></path>
+            <path class="other" d="M502,352 L502,337 L531,337 L531,352 Z"></path>
+            <path class="lokaal" id="D13" d="M502,337 L502,317 L531,317 L531,337 Z"></path>
+
+            <path class="stairs" d="M483,100 L486,100 L486,103 L489,103 L489,106 L492,106 L492,109 L495,109"></path>
+            <path class="stairs" d="M440,323 L443,323 L443,326 L446,326 L446,329 L449,329 L449,332 L452,332"></path>
+            <path class="stairs" d="M263,323 L266,323 L266,326 L269,326 L269,329 L272,329 L272,332 L275,332"></path>
+          </svg>
+
+          <svg id="satelliteImg" style="display: none" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg">
+            <image href="./img/1by1satellite.png" x="0" y="0" width="720" height="720" clip-path="inset(0% round 16px)"></image>
+          </svg>
+        </div>
+
+        <div id="settingsMenu">
+          <span id="pensumSpan"></span>
+          <div id="daySelector">
+            <a id="maBtn" class="dayBtn">Maandag</a>
+            <a id="woBtn" class="dayBtn">Woensdag</a>
+            <a id="doBtn" class="dayBtn">Donderdag</a>
+            <a id="vrBtn" class="dayBtn">Vrijdag</a>
+
+            <div class="radioButtonSettings">
+              <input type="radio" name="keuze" id="kz-1" />
+              <label for="kz-1">1e keuze</label>
+              <input type="radio" name="keuze" id="kz-2" />
+              <label for="kz-2">2e keuze</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="floorMenu">
+          <input type="radio" name="floor" id="floor2" value="2" />
+          <label for="floor2" class="floorLabel">1</label>
+
+          <input type="radio" name="floor" id="floor1" value="1" checked />
+          <label for="floor1" class="floorLabel">0</label>
+
+          <input type="radio" name="floor" id="floor0" value="0" />
+          <label for="floor0" class="floorLabel">-1</label>
+        </div>
+
+        <div id="roomInfo">
+          <p id="roomName"></p>
+          <p id="textSpacer1" class="textSpacer">///&nbsp;</p>
+          <p id="roomSubject"></p>
+          <p id="textSpacer2" class="textSpacer">///&nbsp;</p>
+          <p id="roomTeacher"></p>
+        </div>
+      </div>
+
+      <div id="table" style="display: none">
+        <a id="tableBtn2">⌗</a>
+        <div id="vakkenTable">
+          <div id="legenda">
+            <span>Eerste Keuze</span>
+            <span>Tweede Keuze</span>
+          </div>
+          <table></table>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/keuze.js"></script>
+  </body>
+</html>

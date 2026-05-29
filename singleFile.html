@@ -1,0 +1,2104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keuzes</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+      * {
+        padding: 0;
+        margin: 0;
+
+        font-family: "Anonymous Pro", monospace;
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      body {
+        overflow: hidden;
+
+        --mooie-bg-color: #202020;
+        --mooie-bg-color-hover: #111111;
+        --mooie-text-color: #fff;
+
+        --light-gray: #bfbfbf;
+        --mid-gray: #7f7f7f;
+        --dark-gray: #3f3f3f;
+
+        --gang: #3f3f3f;
+        --lokaal: #bfbfbf;
+        --other: #7f7f7f;
+
+        --primary-background: #8b76c1; /*/ licht */
+        --secondary-background: #615287; /*/ donker */
+        --secondary-background-darker: #14212d;
+
+        --background-1: #a678a1; /*/ iets lichter dan licht */
+
+        --color-1: #c6b29d;
+        --color-2: #7f95b6;
+      }
+
+      /*? Scroll bar */
+
+      html ::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+
+      html ::-webkit-scrollbar-track {
+        border-radius: 10px;
+        background-color: #0002;
+      }
+
+      html ::-webkit-scrollbar-thumb {
+        background: var(--primary-background);
+        border-radius: 5px;
+      }
+
+      html ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-background);
+      }
+
+      #content {
+        position: absolute;
+        width: 100vw;
+        height: 100vh;
+        background-color: var(--mooie-bg-color);
+      }
+
+      #tableBtn {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        text-decoration: none;
+        color: var(--mooie-text-color);
+        cursor: pointer;
+        user-select: none;
+        z-index: 50;
+        padding: 12px 12px;
+      }
+
+      #tableBtn2 {
+        display: none;
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        text-decoration: none;
+        color: var(--mooie-text-color);
+        cursor: pointer;
+        z-index: 50;
+      }
+
+      #map.full {
+        width: 100vw;
+      }
+
+      #map {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 65vw;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: var(--mooie-bg-color);
+      }
+
+      #table {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: calc(35vw - 64px);
+        height: calc(100vh - 48px);
+        height: calc(100dvh - 48px);
+        background-color: var(--mooie-bg-color);
+        border-left: 1px dashed var(--mid-gray);
+        padding: 16px 32px 32px 32px;
+        overflow-y: auto;
+      }
+
+      /* Map */
+
+      #map .floorMap {
+        width: 100vw;
+        height: 100vh;
+      }
+
+      #map.small .floorMap {
+        width: 65vw;
+        height: 100vh;
+      }
+
+      #map #movableMap {
+        width: 100vw;
+      }
+
+      #map.small #movableMap {
+        width: 65vw;
+      }
+
+      .floorMap text {
+        font-weight: 600;
+      }
+      .floorMap text.other {
+        font-weight: 600;
+        fill: var(--gang);
+        opacity: 0.5;
+      }
+
+      #bg {
+        position: absolute;
+        fill: transparent;
+      }
+
+      path.lokaal {
+        fill: var(--lokaal);
+        stroke: #000;
+        filter: brightness(1);
+        transition:
+          fill 0.5s,
+          filter 0.5s;
+      }
+
+      path.lokaal:hover {
+        filter: brightness(0.7);
+        transition:
+          fill 0.5s,
+          filter 0.5s;
+      }
+
+      path.keuze {
+        fill: var(--primary-background);
+        filter: brightness(1);
+        stroke: #000;
+        transition: fill 0.5s;
+        cursor: pointer;
+      }
+
+      path.keuze:hover {
+        fill: var(--secondary-background);
+        filter: brightness(1);
+        transition: fill 0.5s;
+      }
+
+      path.gang {
+        fill: var(--gang);
+        stroke: #000;
+      }
+
+      path.bathroom {
+        fill: var(--other);
+        stroke: #000;
+      }
+
+      path.dark {
+        fill: url(#diagonalLines);
+        stroke: var(--mid-gray);
+      }
+
+      path.other {
+        fill: var(--other);
+        stroke: #000;
+      }
+
+      path.stairs {
+        fill: none;
+        stroke: var(--other);
+        opacity: 0.5;
+      }
+      path.stairsDark {
+        fill: none;
+        stroke: var(--dark-gray);
+        opacity: 0.5;
+      }
+
+      .floorMap path.outline {
+        filter: drop-shadow(0px 0px 7px #ffffff) drop-shadow(0px 0px 4px #ffffff3f);
+        fill: transparent;
+        stroke: #000;
+      }
+
+      .over {
+        stroke-dasharray: 6, 4;
+      }
+
+      /* table */
+
+      #table #legenda {
+        height: 2rem;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #table #legenda span {
+        color: var(--light-gray);
+        font-size: 0.8rem;
+        position: relative;
+      }
+
+      #table #legenda span:nth-child(1) {
+        margin-left: 1rem;
+      }
+
+      #table #legenda span:nth-child(2) {
+        margin-left: 4rem;
+      }
+
+      #table #legenda span:nth-child(1)::before {
+        content: "•";
+        position: absolute;
+        top: -0.4rem;
+        left: -1rem;
+        color: var(--color-1);
+        font-size: 1.5rem;
+      }
+
+      #table #legenda span:nth-child(2)::before {
+        content: "•";
+        position: absolute;
+        top: -0.4rem;
+        left: -1rem;
+        color: var(--color-2);
+        font-size: 1.5rem;
+      }
+
+      #table table {
+        width: 100%;
+        color: var(--mooie-text-color);
+        table-layout: fixed;
+        border-collapse: collapse;
+      }
+
+      #table table h1 {
+        color: var(--mooie-text-color);
+        margin: 20px;
+      }
+
+      #table table tr {
+        height: 2rem;
+      }
+
+      #table table tr th {
+        height: 1.5rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--mid-gray);
+      }
+
+      #table table tr td {
+        height: 1.5rem;
+        text-align: center;
+        font-size: 0.8rem;
+        position: relative;
+      }
+
+      #table table tr td:nth-child(1) {
+        font-size: 1rem;
+        font-weight: bold;
+      }
+
+      #table table tr td[colspan] {
+        font-size: 1rem;
+        font-weight: bold;
+        border-bottom: 1px solid var(--mid-gray);
+      }
+
+      #table table tr[id] td:nth-child(1) {
+        font-size: 1rem;
+        border-right: 1px solid var(--mid-gray);
+      }
+
+      #table table tr.days th:nth-child(2) {
+        border-left: 1px solid var(--mid-gray);
+      }
+
+      #table table tr.days th:nth-child(2),
+      #table table tr.days th:nth-child(3),
+      #table table tr.days th:nth-child(4),
+      #table table tr[id] td:nth-child(2),
+      #table table tr[id] td:nth-child(3),
+      #table table tr[id] td:nth-child(4) {
+        border-right: 1px solid var(--dark-gray);
+      }
+
+      #table table tr td .eerste {
+        color: var(--color-1);
+        position: absolute;
+        top: 9px;
+        left: 4px;
+        display: block;
+        width: 45%;
+        text-align: center;
+      }
+
+      #table table tr td .tweede {
+        color: var(--color-2);
+        position: absolute;
+        top: 9px;
+        right: 4px;
+        display: block;
+        width: 45%;
+        text-align: center;
+      }
+
+      #table table tr td .sep {
+        color: var(--mid-gray);
+        display: block;
+        width: 100%;
+        text-align: center;
+      }
+
+      #table table tr td .long {
+        font-size: 0.65rem;
+      }
+
+      #vakkenTable tr.days > th.info {
+        color: var(--mid-gray);
+        font-size: 1rem;
+        text-decoration: underline dashed 1px;
+        /* cursor: pointer; */
+        user-select: none;
+      }
+
+      #vakkenTable > div[id$="-popup"] {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: calc(100% / 5 + 20px);
+        background-color: var(--mooie-bg-color);
+        width: calc((100% - 64px) / 5 * 4 - 2px);
+        height: 0;
+        z-index: 99;
+      }
+
+      #vakkenTable > div[id$="-popup"] > span {
+        display: flex;
+        height: 32px;
+        width: 100%;
+        color: var(--mooie-text-color);
+        align-items: center;
+        padding-left: 8px;
+      }
+
+      /* menu */
+
+      #settingsMenu {
+        position: absolute;
+        background-color: var(--mooie-bg-color-hover);
+        align-self: center;
+        text-align: center;
+        top: 0;
+        min-width: 25vw;
+        max-width: calc(100vw - 125px);
+        border-radius: 0px 0px 15px 15px;
+        padding: 10px 20px;
+        padding-bottom: 4px;
+        z-index: 5;
+
+        font-size: 1rem;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #settingsMenu .radioButtonSettings {
+        width: fit-content;
+        display: block;
+        margin-top: 8px;
+        width: 100%;
+        align-content: center;
+      }
+
+      #settingsMenu .radioButtonSettings label {
+        display: inline-block;
+        padding: 5px 10px;
+        color: var(--mid-gray);
+        text-shadow:
+          0 0 5px var(--mid-gray),
+          0 0 15px var(--dark-gray);
+        font-weight: normal;
+        cursor: pointer;
+      }
+
+      #settingsMenu .radioButtonSettings label[for="kz-1"] {
+        margin-left: -20px;
+        transition: all 0.25s ease-in-out;
+      }
+
+      #settingsMenu .radioButtonSettings input[type="radio"]:checked + label {
+        color: var(--mooie-text-color);
+        font-weight: bold;
+        transition: all 0.25s ease-in-out;
+      }
+
+      #settingsMenu #pensumSpan {
+        color: var(--mooie-text-color);
+        font-weight: 900;
+        opacity: 0.6;
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      /* day selection */
+
+      #daySelector {
+        width: 100%;
+        margin-bottom: 8px;
+        user-select: none;
+      }
+
+      #daySelector .dayBtn {
+        display: inline;
+        font-size: inherit;
+        margin-right: 0.8rem;
+        color: var(--mid-gray);
+        text-shadow:
+          0 0 5px var(--mid-gray),
+          0 0 15px var(--dark-gray);
+        font-weight: normal;
+        transition: all 0.25s ease-in-out;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      #daySelector .dayBtn:last-child {
+        margin-right: 0;
+      }
+
+      #daySelector .currentDay {
+        display: inline;
+        background: none;
+        border: none;
+        color: var(--mooie-text-color);
+        font-weight: bold;
+      }
+
+      /* floor selection */
+
+      /* #floorSelector {
+    display: flex;
+    gap: 0px;
+    margin-bottom: 5px;
+} */
+
+      #floorMenu input[type="radio"] {
+        display: none;
+      }
+
+      .floorLabel {
+        display: block;
+        color: var(--mid-gray);
+        text-shadow:
+          0 0 5px var(--mid-gray),
+          0 0 15px var(--dark-gray);
+        font-size: inherit;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.3s;
+        font-weight: normal;
+        padding: 12px 4px;
+        text-align: right;
+        transition: all 0.25s ease-in-out;
+      }
+
+      #floorMenu input[type="radio"]:checked + .floorLabel {
+        color: var(--mooie-text-color);
+        text-shadow:
+          0 0 5px var(--mooie-text-color),
+          0 0 15px var(--light-gray);
+        font-weight: bold;
+      }
+
+      .floorDots {
+        width: auto;
+        height: 1rem;
+        padding: 4px 0;
+      }
+
+      #floorMenu {
+        position: absolute;
+        top: calc(40vh - 120px);
+        height: 120px;
+        right: 0;
+        background-color: var(--mooie-bg-color-hover);
+        border-radius: 15px 0px 0px 15px;
+        padding: 8px 8px;
+        z-index: 5;
+
+        font-size: 1rem;
+      }
+
+      #floorMenu input[type="radio"]:checked + .floorLabel.activeKeuzes {
+        color: var(--primary-background);
+        text-shadow:
+          0px 0px 3px var(--primary-background),
+          0px 0px 7px var(--primary-background);
+        font-weight: bold;
+        transition: all 0.25s ease-in-out;
+        opacity: 1;
+      }
+      #floorMenu > label.activeKeuzes {
+        color: var(--primary-background);
+        text-shadow:
+          0px 0px 3px var(--primary-background),
+          0px 0px 7px var(--primary-background);
+        transition: all 0.25s ease-in-out;
+        opacity: 0.5;
+      }
+
+      /* info */
+
+      #roomInfo {
+        position: fixed;
+        background-color: var(--mooie-bg-color-hover);
+        align-self: center;
+        text-align: center;
+        bottom: 0;
+        min-width: 30vw;
+        border-radius: 15px 15px 0px 0px;
+        padding: 10px 20px 10px 20px;
+        z-index: 5;
+      }
+
+      #roomInfo p {
+        display: inline;
+        font-size: 1.2rem;
+        color: var(--mooie-text-color);
+        text-shadow:
+          0 0 5px var(--mooie-text-color),
+          0 0 15px var(--light-gray);
+      }
+
+      #roomInfo p.textSpacer {
+        display: inline;
+        opacity: 0.5;
+        letter-spacing: -0.3rem;
+        color: var(--background-1);
+        text-shadow:
+          0 0 5px var(--primary-background),
+          0 0 15px var(--primary-background);
+      }
+
+      /*~ side panel */
+
+      #burgerMenuBtn {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        text-decoration: none;
+        color: var(--mooie-text-color);
+        cursor: pointer;
+        user-select: none;
+        padding: 12px 12px;
+        z-index: 50;
+      }
+
+      #sidebar {
+        height: 100vh;
+        width: 300px;
+        background-color: var(--mooie-bg-color-hover);
+        color: var(--mooie-text-color);
+        position: absolute;
+        left: 0;
+        z-index: 10;
+        overflow-y: scroll;
+      }
+
+      #sidebarCancel {
+        height: 100vh;
+        width: calc(100vw - 300px);
+        background: transparent;
+        position: absolute;
+        right: 0;
+        z-index: 10;
+      }
+
+      #sidebar > * {
+        margin: 0px 15px 0px 15px;
+      }
+
+      #sidebar > #vakkenList > label {
+        display: block;
+        width: 100%;
+        margin: 15px 15px 0 0;
+        color: var(--mooie-text-color);
+        font-size: 16px;
+        user-select: none;
+        cursor: pointer;
+      }
+
+      #sidebar > #vakkenList > label:last-of-type {
+        margin: 15px 15px 15px 0;
+      }
+
+      #sidebar > #vakkenList > label > .vakName {
+        padding-left: 8px;
+        color: var(--mooie-text-color);
+      }
+
+      #sidebar > .sectionTitle {
+        color: var(--light-gray);
+        font-weight: bold;
+      }
+
+      #sidebar > .sectionDivider {
+        margin-top: 5px;
+        border-color: var(--mid-gray);
+      }
+
+      #selectAllVakken {
+        color: var(--light-gray);
+        font-size: 0.85rem;
+        text-decoration: underline dashed var(--mid-gray) 1px;
+        cursor: pointer;
+        user-select: none;
+        float: left;
+      }
+
+      #deselectAllVakken {
+        color: var(--light-gray);
+        font-size: 0.85rem;
+        text-decoration: underline dashed var(--mid-gray) 1px;
+        cursor: pointer;
+        user-select: none;
+        float: right;
+      }
+
+      .quantitySpan {
+        color: var(--primary-background);
+        text-shadow:
+          0px 0px 3px var(--primary-background),
+          0px 0px 7px var(--primary-background);
+      }
+
+      .quantityBracket {
+        color: var(--primary-background);
+        opacity: 0.4;
+      }
+
+      .quantityZero > .quantityBracket,
+      .quantityZero > .quantitySpan {
+        color: var(--primary-background);
+        opacity: 0.4;
+        text-shadow: none;
+      }
+
+      /*~ Toggle Switch */
+
+      .switch {
+        position: relative;
+        display: block;
+        width: 28px;
+        height: 16px;
+        top: 3px;
+        float: right;
+      }
+
+      /* Hide default HTML checkbox */
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      /*~ The slider */
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: var(--dark-gray);
+        -webkit-transition: 0.4s;
+        transition: 0.4s;
+        border-radius: 16px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 12px;
+        width: 12px;
+        left: 2px;
+        bottom: 2px;
+        background-color: var(--mooie-text-color);
+        -webkit-transition: 0.4s;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: var(--background-1);
+      }
+
+      input:focus + .slider {
+        outline: 1px solid var(--mooie-text-color);
+      }
+
+      input:checked + .slider:before {
+        -webkit-transform: translateX(12px);
+        -ms-transform: translateX(12px);
+        transform: translateX(12px);
+      }
+
+      /*~ Radio buttons */
+
+      .radioButtons {
+        height: 0.7ch;
+        width: fit-content;
+        display: inline;
+        float: right;
+      }
+
+      .radioButtons label {
+        display: inline;
+        background-color: var(--mooie-bg-color-hover);
+        border: 1px solid var(--mid-gray);
+        margin-left: -32px;
+        padding: 5px 20px;
+        text-align: center;
+        border-radius: 0px;
+        opacity: 0.35;
+        transition: opacity ease 0.5s;
+      }
+
+      .radioButtons label:nth-of-type(1) {
+        border-radius: 16px 0px 0px 16px;
+      }
+
+      .radioButtons label:nth-last-of-type(1) {
+        border-radius: 0px 16px 16px 0px;
+      }
+
+      .radioButtons label:hover {
+        opacity: 0.7;
+        text-shadow: 0px 0px 2px var(--mid-gray);
+        transition: opacity ease 0.5s;
+      }
+
+      .radioButtons input[type="radio"]:checked + label {
+        opacity: 1;
+        text-shadow: 0px 0px 4px var(--mid-gray);
+        transition: opacity ease 0.5s;
+      }
+
+      input[type="radio"] {
+        visibility: hidden;
+      }
+
+      /*/  */
+
+      #notUpToDate {
+        bottom: 5px;
+        right: 5px;
+        color: var(--mid-gray);
+        font-size: 0.7rem;
+        user-select: none;
+        pointer-events: none;
+        z-index: 999;
+      }
+
+      #notUpToDate a {
+        color: var(--mid-gray);
+        text-decoration: underline dashed 1px var(--mid-gray);
+        pointer-events: all;
+        z-index: 999;
+      }
+
+      /*~ Media */
+
+      @media (max-width: 950px) {
+        #table {
+          width: calc(100vw - 64px);
+        }
+
+        #map.small {
+          display: none;
+        }
+
+        #tableBtn2 {
+          display: block;
+        }
+      }
+
+      @media (max-width: 470px) {
+        #settingsMenu {
+          font-size: 0.75rem;
+        }
+
+        .floorDots {
+          height: 0.75rem;
+        }
+
+        #roomInfo p {
+          font-size: 1rem;
+        }
+
+        #vakkenTable tr > td > span.eerste,
+        #vakkenTable tr > td > span.tweede {
+          font-size: 0.7rem;
+        }
+
+        #table table tr td .long {
+          font-size: 0.5rem;
+        }
+      }
+
+      @media (max-width: 390px) {
+        #settingsMenu {
+          font-size: 0.5rem;
+        }
+
+        .floorDots {
+          height: 0.5rem;
+        }
+
+        #roomInfo p {
+          font-size: 0.7rem;
+        }
+
+        #vakkenTable tr.days > th {
+          font-size: 0.7rem;
+        }
+      }
+
+      @media (max-width: 300px) {
+        #roomInfo p {
+          display: block;
+          font-size: 0.9rem;
+          line-height: 1.4rem;
+        }
+
+        #roomInfo p.textSpacer {
+          display: none;
+        }
+
+        #sidebar {
+          width: 100vw;
+        }
+
+        #sidebar > label {
+          font-size: 13px;
+        }
+      }
+    </style>
+    <script>
+      function getQueryParam(param) {
+        let params = new URLSearchParams(window.location.search);
+        return params.get(param);
+      }
+
+      function loadParams() {
+        /// Sidebar
+        let sidebar = getQueryParam("sidebar");
+        if (sidebar == "1") {
+          document.getElementById("sidebar").style.display = "block";
+          if (window.innerWidth < 800) document.getElementById("sidebarCancel").style.display = "block";
+        } else {
+          document.getElementById("sidebar").style.display = "none";
+          document.getElementById("sidebarCancel").style.display = "none";
+        }
+
+        /// Table
+        let table = getQueryParam("table");
+        if (table == "1" || (table === null && sidebar != "1" && window.innerWidth >= 600)) {
+          document.getElementById("table").style.display = "block";
+          document.getElementById("map").classList.remove("full");
+          document.getElementById("map").classList.add("small");
+        }
+      }
+
+      window.onload = loadParams;
+    </script>
+    <script>
+      /**
+       * Panzoom 4.6.2 for panning and zooming elements using CSS transforms
+       * Copyright Timmy Willison and other contributors
+       * https://github.com/timmywil/panzoom/blob/main/MIT-License.txt
+       */
+      ((e, t) => {
+        "object" == typeof exports && "undefined" != typeof module ? (module.exports = t()) : "function" == typeof define && define.amd ? define(t) : ((e = "undefined" != typeof globalThis ? globalThis : e || self).Panzoom = t());
+      })(this, function () {
+        "undefined" != typeof window &&
+          (window.NodeList && !NodeList.prototype.forEach && (NodeList.prototype.forEach = Array.prototype.forEach), "function" != typeof window.CustomEvent) &&
+          (window.CustomEvent = function (e, t) {
+            t = t || { bubbles: !1, cancelable: !1, detail: null };
+            var n = document.createEvent("CustomEvent");
+            return (n.initCustomEvent(e, t.bubbles, t.cancelable, t.detail), n);
+          });
+        let i = "undefined" != typeof document && !!document.documentMode,
+          a;
+        let l = ["webkit", "moz", "ms"],
+          s = {};
+        function z(e) {
+          if (s[e]) return s[e];
+          var t = (a = a || document.createElement("div").style);
+          if (e in t) return (s[e] = e);
+          var n = e[0].toUpperCase() + e.slice(1);
+          let o = l.length;
+          for (; o--; ) {
+            var r = "" + l[o] + n;
+            if (r in t) return (s[e] = r);
+          }
+        }
+        function r(e, t) {
+          return parseFloat(t[z(e)]) || 0;
+        }
+        function c(e, t, n = window.getComputedStyle(e)) {
+          var o = "border" === t ? "Width" : "";
+          return { left: r(t + "Left" + o, n), right: r(t + "Right" + o, n), top: r(t + "Top" + o, n), bottom: r(t + "Bottom" + o, n) };
+        }
+        function X(e, t, n) {
+          e.style[z(t)] = n;
+        }
+        function Y(e) {
+          let t = e.parentNode;
+          (t && 1 === t.nodeType) || (t = document.documentElement);
+          var n = window.getComputedStyle(e),
+            o = window.getComputedStyle(t),
+            r = e.getBoundingClientRect(),
+            a = t.getBoundingClientRect();
+          return { elem: { style: n, width: r.width, height: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right, margin: c(e, "margin", n), border: c(e, "border", n) }, parent: { style: o, width: a.width, height: a.height, top: a.top, bottom: a.bottom, left: a.left, right: a.right, padding: c(t, "padding", o), border: c(t, "border", o) } };
+        }
+        let C = { down: "mousedown", move: "mousemove", up: "mouseup mouseleave" };
+        function N(e, t, n, o) {
+          C[e].split(" ").forEach((e) => {
+            t.addEventListener(e, n, o);
+          });
+        }
+        function T(e, t, n) {
+          C[e].split(" ").forEach((e) => {
+            t.removeEventListener(e, n);
+          });
+        }
+        function $(e, t) {
+          let n = e.length;
+          for (; n--; ) if (e[n].pointerId === t.pointerId) return n;
+          return -1;
+        }
+        function L(e, t) {
+          let n;
+          if (t.touches) {
+            n = 0;
+            for (var o of t.touches) ((o.pointerId = n++), L(e, o));
+          } else (-1 < (n = $(e, t)) && e.splice(n, 1), e.push(t));
+        }
+        function V(e) {
+          let t = (e = e.slice(0)).pop();
+          for (var n; (n = e.pop()); ) t = { clientX: (n.clientX - t.clientX) / 2 + t.clientX, clientY: (n.clientY - t.clientY) / 2 + t.clientY };
+          return t;
+        }
+        function G(e) {
+          var t;
+          return e.length < 2 ? 0 : ((t = e[0]), (e = e[1]), Math.sqrt(Math.pow(Math.abs(e.clientX - t.clientX), 2) + Math.pow(Math.abs(e.clientY - t.clientY), 2)));
+        }
+        "undefined" != typeof window && ("function" == typeof window.PointerEvent ? (C = { down: "pointerdown", move: "pointermove", up: "pointerup pointerleave pointercancel" }) : "function" == typeof window.TouchEvent && (C = { down: "touchstart", move: "touchmove", up: "touchend touchcancel" }));
+        let I = /^http:[\w\.\/]+svg$/;
+        /**
+         * Panzoom for panning and zooming elements using CSS transforms
+         * https://github.com/timmywil/panzoom
+         *
+         * Copyright Timmy Willison and other contributors
+         * Released under the MIT license
+         * https://github.com/timmywil/panzoom/blob/main/MIT-License.txt
+         *
+         */
+        let R = {
+          animate: !1,
+          canvas: !1,
+          cursor: "move",
+          disablePan: !1,
+          disableZoom: !1,
+          disableXAxis: !1,
+          disableYAxis: !1,
+          duration: 200,
+          easing: "ease-in-out",
+          exclude: [],
+          excludeClass: "panzoom-exclude",
+          handleStartEvent: (e) => {
+            (e.preventDefault(), e.stopPropagation());
+          },
+          maxScale: 4,
+          minScale: 0.125,
+          overflow: "hidden",
+          panOnlyWhenZoomed: !1,
+          pinchAndPan: !1,
+          relative: !1,
+          setTransform: function (e, { x: t, y: n, scale: o, isSVG: r }, a) {
+            (X(e, "transform", `scale(${o}) translate(${t}px, ${n}px)`), r && i && ((o = window.getComputedStyle(e).getPropertyValue("transform")), e.setAttribute("transform", o)));
+          },
+          startX: 0,
+          startY: 0,
+          startScale: 1,
+          step: 0.3,
+          touchAction: "none",
+        };
+        function e(d, p) {
+          if (!d) throw new Error("Panzoom requires an element as an argument");
+          if (1 !== d.nodeType) throw new Error("Panzoom requires an element with a nodeType of 1");
+          if (
+            !((e) => {
+              let t = e;
+              for (; t && t.parentNode; ) {
+                if (t.parentNode === document) return 1;
+                t = t.parentNode instanceof ShadowRoot ? t.parentNode.host : t.parentNode;
+              }
+            })(d)
+          )
+            throw new Error("Panzoom should be called on elements that have been attached to the DOM");
+          p = Object.assign(Object.assign({}, R), p);
+          e = d;
+          let c = I.test(e.namespaceURI) && "svg" !== e.nodeName.toLowerCase();
+          var e;
+          let n = d.parentNode;
+          ((n.style.overflow = p.overflow), (n.style.userSelect = "none"), (n.style.touchAction = p.touchAction), ((p.canvas ? n : d).style.cursor = p.cursor), (d.style.userSelect = "none"), (d.style.touchAction = p.touchAction), X(d, "transformOrigin", "string" == typeof p.origin ? p.origin : c ? "0 0" : "50% 50%"));
+          let u = 0,
+            m = 0,
+            f = 1,
+            a = !1;
+          function r(e, t, n) {
+            n.silent || ((n = new CustomEvent(e, { detail: t })), d.dispatchEvent(n));
+          }
+          function l(t, n, e) {
+            let o = { x: u, y: m, scale: f, isSVG: c, originalEvent: e };
+            return (
+              requestAnimationFrame(() => {
+                var e;
+                ("boolean" == typeof n.animate && (n.animate ? ((e = n), X(d, "transition", `${z("transform")} ${e.duration}ms ` + e.easing)) : X(d, "transition", "none")), n.setTransform(d, o, n), r(t, o, n), r("panzoomchange", o, n));
+              }),
+              o
+            );
+          }
+          function s(e, t, n, o) {
+            var r,
+              a,
+              i,
+              l,
+              s = Object.assign(Object.assign({}, p), o),
+              c = { x: u, y: m, opts: s };
+            return (
+              ((null != o && o.force) || !(s.disablePan || (s.panOnlyWhenZoomed && f === s.startScale))) &&
+                ((e = parseFloat(e)),
+                (t = parseFloat(t)),
+                s.disableXAxis || (c.x = (s.relative ? u : 0) + e),
+                s.disableYAxis || (c.y = (s.relative ? m : 0) + t),
+                s.contain &&
+                  ((e = ((t = (e = (o = Y(d)).elem.width / f) * n) - e) / 2),
+                  (a = ((r = (a = o.elem.height / f) * n) - a) / 2),
+                  "inside" === s.contain
+                    ? ((i = (-o.elem.margin.left - o.parent.padding.left + e) / n), (l = (o.parent.width - t - o.parent.padding.left - o.elem.margin.left - o.parent.border.left - o.parent.border.right + e) / n), (c.x = Math.max(Math.min(c.x, l), i)), (l = (-o.elem.margin.top - o.parent.padding.top + a) / n), (i = (o.parent.height - r - o.parent.padding.top - o.elem.margin.top - o.parent.border.top - o.parent.border.bottom + a) / n), (c.y = Math.max(Math.min(c.y, i), l)))
+                    : "outside" === s.contain && ((i = (-(t - o.parent.width) - o.parent.padding.left - o.parent.border.left - o.parent.border.right + e) / n), (l = (e - o.parent.padding.left) / n), (c.x = Math.max(Math.min(c.x, l), i)), (t = (-(r - o.parent.height) - o.parent.padding.top - o.parent.border.top - o.parent.border.bottom + a) / n), (e = (a - o.parent.padding.top) / n), (c.y = Math.max(Math.min(c.y, e), t)))),
+                s.roundPixels) &&
+                ((c.x = Math.round(c.x)), (c.y = Math.round(c.y))),
+              c
+            );
+          }
+          function h(n, o) {
+            var r,
+              a = Object.assign(Object.assign({}, p), o),
+              i = { scale: f, opts: a };
+            if ((null != o && o.force) || !a.disableZoom) {
+              let e = p.minScale,
+                t = p.maxScale;
+              (a.contain && ((a = (o = Y(d)).elem.width / f), (r = o.elem.height / f), 1 < a) && 1 < r && ((a = (o.parent.width - o.parent.border.left - o.parent.border.right) / a), (o = (o.parent.height - o.parent.border.top - o.parent.border.bottom) / r), "inside" === p.contain ? (t = Math.min(t, a, o)) : "outside" === p.contain && (e = Math.max(e, a, o))), (i.scale = Math.min(Math.max(n, e), t)));
+            }
+            return i;
+          }
+          function i(e, t, n, o) {
+            e = s(e, t, f, n);
+            return u !== e.x || m !== e.y ? ((u = e.x), (m = e.y), l("panzoompan", e.opts, o)) : { x: u, y: m, scale: f, isSVG: c, originalEvent: o };
+          }
+          function g(n, o, r) {
+            var a = h(n, o),
+              i = a.opts;
+            if ((null != o && o.force) || !i.disableZoom) {
+              n = a.scale;
+              let e = u,
+                t = m;
+              i.focal && ((o = i.focal), (e = (o.x / n - o.x / f + u * n) / n), (t = (o.y / n - o.y / f + m * n) / n));
+              a = s(e, t, n, { relative: !1, force: !0 });
+              return ((u = a.x), (m = a.y), (f = n), l("panzoomzoom", i, r));
+            }
+          }
+          function t(e, t) {
+            t = Object.assign(Object.assign(Object.assign({}, p), { animate: !0 }), t);
+            return g(f * Math.exp((e ? 1 : -1) * t.step), t);
+          }
+          function v(e, t, n, o) {
+            var r = Y(d);
+            const a = r.parent.width - r.parent.padding.left - r.parent.padding.right - r.parent.border.left - r.parent.border.right,
+              i = r.parent.height - r.parent.padding.top - r.parent.padding.bottom - r.parent.border.top - r.parent.border.bottom;
+            let l = t.clientX - r.parent.left - r.parent.padding.left - r.parent.border.left - r.elem.margin.left,
+              s = t.clientY - r.parent.top - r.parent.padding.top - r.parent.border.top - r.elem.margin.top;
+            c || ((l -= r.elem.width / f / 2), (s -= r.elem.height / f / 2));
+            t = { x: (l / a) * (a * e), y: (s / i) * (i * e) };
+            return g(e, Object.assign(Object.assign({}, n), { animate: !1, focal: t }), o);
+          }
+          (g(p.startScale, { animate: !1, force: !0 }),
+            setTimeout(() => {
+              i(p.startX, p.startY, { animate: !1, force: !0 });
+            }));
+          let y,
+            b,
+            w,
+            x,
+            O,
+            E,
+            S = [];
+          function o(e) {
+            ((t, n) => {
+              for (let e = t; null != e; e = e.parentNode) if (((o = e), (r = n.excludeClass), (1 === o.nodeType && -1 < ` ${((o = o), (o.getAttribute("class") || "").trim())} `.indexOf(` ${r} `)) || -1 < n.exclude.indexOf(e))) return 1;
+              var o, r;
+            })(e.target, p) || (L(S, e), (a = !0), p.handleStartEvent(e), (y = u), (b = m), r("panzoomstart", { x: u, y: m, scale: f, isSVG: c, originalEvent: e }, p), (e = V(S)), (w = e.clientX), (x = e.clientY), (O = f), (E = G(S)));
+          }
+          function M(t) {
+            if (a && void 0 !== y && void 0 !== b && void 0 !== w && void 0 !== x) {
+              L(S, t);
+              var n,
+                o = V(S),
+                r = 1 < S.length;
+              let e = f;
+              (r && (0 === E && (E = G(S)), (n = G(S) - E), v((e = h((n * p.step) / 80 + O).scale), o, { animate: !1 }, t)), (r && !p.pinchAndPan) || i(y + (o.clientX - w) / e, b + (o.clientY - x) / e, { animate: !1 }, t));
+            }
+          }
+          function A(e) {
+            1 === S.length && r("panzoomend", { x: u, y: m, scale: f, isSVG: c, originalEvent: e }, p);
+            var t = S;
+            if (e.touches) for (; t.length; ) t.pop();
+            else {
+              e = $(t, e);
+              -1 < e && t.splice(e, 1);
+            }
+            a && ((a = !1), (y = b = w = x = void 0));
+          }
+          let P = !1;
+          function j() {
+            P || ((P = !0), N("down", p.canvas ? n : d, o), N("move", document, M, { passive: !0 }), N("up", document, A, { passive: !0 }));
+          }
+          return (
+            p.noBind || j(),
+            {
+              bind: j,
+              destroy: function () {
+                ((P = !1), T("down", p.canvas ? n : d, o), T("move", document, M), T("up", document, A));
+              },
+              eventNames: C,
+              getPan: () => ({ x: u, y: m }),
+              getScale: () => f,
+              getOptions: () => {
+                var e,
+                  t = p,
+                  n = {};
+                for (e in t) t.hasOwnProperty(e) && (n[e] = t[e]);
+                return n;
+              },
+              handleDown: o,
+              handleMove: M,
+              handleUp: A,
+              pan: i,
+              reset: function (e) {
+                var e = Object.assign(Object.assign(Object.assign({}, p), { animate: !0, force: !0 }), e),
+                  t = ((f = h(e.startScale, e).scale), s(e.startX, e.startY, f, e));
+                return ((u = t.x), (m = t.y), l("panzoomreset", e));
+              },
+              resetStyle: function () {
+                ((n.style.overflow = ""), (n.style.userSelect = ""), (n.style.touchAction = ""), (n.style.cursor = ""), (d.style.cursor = ""), (d.style.userSelect = ""), (d.style.touchAction = ""), X(d, "transformOrigin", ""));
+              },
+              setOptions: function (e = {}) {
+                for (var t in e) e.hasOwnProperty(t) && (p[t] = e[t]);
+                ((e.hasOwnProperty("cursor") || e.hasOwnProperty("canvas")) && ((n.style.cursor = d.style.cursor = ""), ((p.canvas ? n : d).style.cursor = p.cursor)), e.hasOwnProperty("overflow") && (n.style.overflow = e.overflow), e.hasOwnProperty("touchAction") && ((n.style.touchAction = e.touchAction), (d.style.touchAction = e.touchAction)));
+              },
+              setStyle: (e, t) => X(d, e, t),
+              zoom: g,
+              zoomIn: function (e) {
+                return t(!0, e);
+              },
+              zoomOut: function (e) {
+                return t(!1, e);
+              },
+              zoomToPoint: v,
+              zoomWithWheel: function (e, t) {
+                e.preventDefault();
+                var t = Object.assign(Object.assign(Object.assign({}, p), t), { animate: !1 }),
+                  n = (0 === e.deltaY && e.deltaX ? e.deltaX : e.deltaY) < 0 ? 1 : -1;
+                return v(h(f * Math.exp((n * t.step) / 3), t).scale, e, t, e);
+              },
+            }
+          );
+        }
+        return ((e.defaultOptions = R), e);
+      });
+    </script>
+  </head>
+  <body>
+    <div id="content">
+      <div id="map" class="full">
+        <a id="burgerMenuBtn">☰</a>
+        <a id="tableBtn">⌗</a>
+
+        <div id="sidebar" style="display: none">
+          <br />
+          <br />
+          <br />
+          <br />
+          <h3 class="sectionTitle">Vakken</h3>
+          <hr class="sectionDivider" />
+          <br />
+          <a id="selectAllVakken">select all</a>
+          <a id="deselectAllVakken">deselect all</a>
+          <br />
+          <div id="vakkenList"></div>
+        </div>
+
+        <div id="sidebarCancel" style="display: none"></div>
+
+        <svg width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="diagonalLines" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#171717" stroke-width="10" />
+              <line x1="10" y1="0" x2="10" y2="10" stroke="#202020" stroke-width="10" />
+            </pattern>
+            <pattern id="diagonalLinesLight" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#efefef" stroke-width="10" />
+              <line x1="10" y1="0" x2="10" y2="10" stroke="#dfdfdf" stroke-width="10" />
+            </pattern>
+          </defs>
+        </svg>
+
+        <div id="movableMap">
+          <svg id="jordanMap0" class="floorMap" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg" style="display: none">
+            <path id="bg" d="M0,0 L720,0 L720,720 L0,720"></path>
+
+            <path class="outline" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+            <path class="dark" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+
+            <!-- <path class="dark" d="M Z"></path>
+            <path class="dark" d="M486,410 L486,435 L460,439 L445,441 L442,410 Z"></path>
+            <path class="dark" d="M321,410 L321,457 L331,457 L331,707 L220,707 L220,457 L212,457 L212,377 L112,377 L112,369 L82,369 L82,358 L61,358 L61,308 L81,308 L81,157 L150,157 L150,135 L170,135 L170,119 L252,119 L252,313 L273,313 L273,319 Z"></path>
+            <path class="dark" d="M486,410 L505,405 L505,413 L544,405 L544,413 L582,405 L582,413 L621,405 L612,331 L486,331 Z"></path>
+            <path class="dark" d="M660,351 L668,351 L665,321 L660,321 Z"></path>
+            <path class="dark" d="M464,70 L450,70 L450,20 L368,20 L368,45 L331,45 L331,20 L250,20 L250,87 L410,87 L410,319 L464,319 Z"></path> -->
+
+            <path class="gang" d="M324,398 L324,371 L415,371 L415,344 L467,344 L435,344 L435,317 L480,317 L480,218 L499,218 L499,227 L489,227 L489,317 L502,317 L502,398 Z M480,148 L480,94 L499,94 L499,148 Z"></path>
+
+            <path class="lokaal" id="K4" d="M257,371 L257,317 L346,317 L346,371 Z"></path>
+            <path class="lokaal" id="K3" d="M346,371 L346,317 L415,317 L415,371 Z"></path>
+
+            <path class="other" d="M415,344 L415,317 L435,317 L435,344 Z"></path>
+            <path class="other" d="M257,398 L257,371 L324,371 L324,398 Z"></path>
+
+            <path class="lokaal" id="Mediatheek" d="M502,328 L502,317 L531,317 L521,317 L521,305 L543,305 L543,317 L543,273 L702,273 L708,319 L703,319 L703,396 L656,401 L646,328 Z"></path>
+
+            <path class="lokaal over" id="K0" d="M543,290 L543,273 L680,273 L680,290 Z"></path>
+
+            <path class="lokaal over" id="K1" d="M680,319 L680,273 L702,273 L708,319 Z"></path>
+
+            <path class="lokaal over" id="K2" d="M656,401 L647,337 L703,337 L703,396 Z"></path>
+
+            <path class="other" d="M415,317 L415,273 L480,273 L480,317 Z"></path>
+            <path class="other" d="M489,317 L489,227 L499,227 L499,273 L521,273 L521,317 Z"></path>
+            <path class="other" d="M521,305 L521,273 L543,273 L543,305 Z"></path>
+
+            <path class="lokaal" id="K9" d="M499,273 L499,183 L543,183 L543,273 Z"></path>
+            <path class="lokaal" id="K9a" d="M480,218 L480,183 L499,183 L499,218 Z"></path>
+            <path class="lokaal" id="K10" d="M499,183 L499,136 L543,136 L543,183 Z"></path>
+            <path class="lokaal" id="K10a" d="M480,183 L480,148 L499,148 L499,183 Z"></path>
+            <path class="lokaal" id="K11" d="M499,136 L499,94 L543,94 L543,136 Z"></path>
+
+            <path class="stairs" d="M483,100 L486,100 L486,103 L489,103 L489,106 L492,106 L492,109 L495,109"></path>
+            <path class="stairs" d="M440,323 L443,323 L443,326 L446,326 L446,329 L449,329 L449,332 L452,332"></path>
+            <path class="stairsDark" d="M686,323 L689,323 L689,326 L692,326 L692,329 L695,329 L695,332 L698,332"></path>
+          </svg>
+
+          <svg id="jordanMap1" class="floorMap" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg" style="display: block">
+            <path id="bg" d="M0,0 L720,0 L720,720 L0,720"></path>
+
+            <path class="outline" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+            <path class="dark" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+
+            <path class="gang" d="M325,110 L325,94 L480,94 L480,116 L480,94 L499,94 L499,138 L489,138 L489,273 L497,273 L497,319 L504,319 L504,305 L543,305 L543,319 L530,319 L530,324 L502,330 L502,374 L391,374 L391,398 L368,398 L368,374 L368,398 L346,398 L346,374 L324,374 L324,382 L313,382 L313,374 L280,374 L280,369 L280,664 L261,664 L261,441 L257,441 L257,369 L73,369 L73,361 L37,361 L37,351 L257,351 L257,317 L280,317 L280,351 L280,317 L462,317 L453,317 L453,306 L462,306 L462,281 L453,281 L453,273 L470,273 L470,138 L464,138 L464,116 L415,116 L415,110 Z"></path>
+
+            <path class="lokaal" id="Veld" d="M543,640 v-48 a12,12 0 0 1 12,-12 h48 a12,12 0 0 1 12,12 v48 a12,12 0 0 1 -12,12 h-48 a12,12 0 0 1 -12,-12 Z"></path>
+
+            <path class="lokaal" id="U1" d="M629,640 v-48 a12,12 0 0 1 12,-12 h48 a12,12 0 0 1 12,12 v48 a12,12 0 0 1 -12,12 h-48 a12,12 0 0 1 -12,-12 Z"></path>
+
+            <path class="lokaal" id="M1" d="M229,48 L325,48 L325,110 L229,110 Z"></path>
+
+            <path class="lokaal" id="S1" d="M415,273 L415,205 L470,205 L470,273 Z"></path>
+            <path class="lokaal" id="S2" d="M415,205 L415,172 L470,172 L470,205 Z"></path>
+            <path class="lokaal" id="S3" d="M415,172 L415,116 L464,116 L464,138 L470,138 L470,172 Z"></path>
+            <path class="lokaal" id="S4" d="M366,94 L366,48 L437,48 L437,94 Z"></path>
+            <path class="lokaal" id="S4a" d="M325,94 L325,71 L366,71 L366,94 Z"></path>
+            <path class="lokaal" id="S4b" d="M437,48 L462,48 L462,94 L437,94 Z"></path>
+            <path class="lokaal" id="S5" d="M499,138 L499,94 L501,70 L546,75 L543,95 L543,138 Z"></path>
+            <path class="lokaal" id="S6" d="M489,138 L543,138 L543,161 L489,161 Z"></path>
+            <path class="lokaal" id="S7" d="M489,227 L489,161 L543,161 L543,227 Z"></path>
+            <path class="lokaal" id="S8" d="M489,273 L489,227 L543,227 L543,273 Z"></path>
+            <path class="lokaal" id="doka" d="M521,305 L521,273 L543,273 L543,305 Z"></path>
+            <!-- TIJDELIJKE NAAM -->
+
+            <path class="other" d="M497,319 L497,273 L521,273 L521,305 L504,305 L504,319 Z"></path>
+
+            <path class="lokaal" id="S9" d="M543,319 L543,273 L613,273 L613,319 Z"></path>
+
+            <path class="lokaal" id="A1" d="M613,319 L613,273 L657,273 L657,319 Z"></path>
+            <path class="lokaal" id="A2" d="M657,319 L657,273 L702,273 L708,319 Z"></path>
+
+            <path class="lokaal" id="Staula" d="M502,398 L502,330 L530,324 L530,319 L708,319 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 Z"></path>
+
+            <path class="other bathroom man" d="M415,317 L415,294 L462,294 L462,306 L453,306 L453,317 Z"></path>
+            <path class="other bathroom woman" d="M415,294 L415,273 L453,273 L453,281 L462,281 L462,294 Z"></path>
+
+            <path class="other" d="M473,424 L473,374 L502,374 L502,398 L504,420 Z"></path>
+            <path class="other" d="M455,427 L451,398 L449,374 L473,374 L473,424 Z"></path>
+            <path class="other" id="conciërge" d="M391,398 L391,374 L449,374 L451,398 Z"></path>
+
+            <path class="other" d="M313,398 L313,382 L324,382 L324,374 L346,374 L346,398 Z"></path>
+            <path class="other" d="M280,388 L280,374 L313,374 L313,388 Z"></path>
+
+            <path class="other bathroom man" d="M280,407 L280,388 L313,388 L313,412 L294,412 L294,407 Z"></path>
+            <path class="other" d="M280,415 L280,407 L294,407 L294,415 Z"></path>
+            <path class="other bathroom woman" d="M280,441 L280,415 L294,415 L294,412 L313,412 L313,441 Z"></path>
+
+            <path class="lokaal" id="T3" d="M280,486 L280,441 L325,441 L325,486 Z"></path>
+            <path class="lokaal" id="T3k" d="M242,486 L242,464 L261,464 L261,486 Z"></path>
+            <path class="lokaal" id="T4" d="M280,530 L280,486 L325,486 L325,530 Z"></path>
+            <path class="lokaal" id="T4k" d="M242,530 L242,508 L261,508 L261,530 Z"></path>
+            <path class="lokaal" id="T5" d="M280,575 L280,530 L325,530 L325,575 Z"></path>
+            <path class="lokaal" id="T5k" d="M242,575 L242,552 L261,552 L261,575 Z"></path>
+            <path class="lokaal" id="T6" d="M280,619 L280,575 L325,575 L325,619 Z"></path>
+            <path class="lokaal" id="T6k" d="M242,619 L242,597 L261,597 L261,619 Z"></path>
+            <path class="lokaal" id="T7" d="M280,664 L280,619 L325,619 L325,664 Z"></path>
+            <path class="lokaal" id="T7k" d="M242,664 L242,641 L261,641 L261,664 Z"></path>
+            <path class="lokaal" id="T8" d="M196,664 L196,619 L261,619 L261,641 L242,641 L242,664 Z"></path>
+            <path class="lokaal" id="T9" d="M196,619 L196,575 L261,575 L261,597 L242,597 L242,619 Z"></path>
+            <path class="lokaal" id="T10" d="M196,575 L196,530 L261,530 L261,552 L242,552 L242,575 Z"></path>
+            <path class="lokaal" id="T11" d="M196,530 L196,486 L261,486 L261,508 L242,508 L242,530 Z"></path>
+            <path class="lokaal" id="T12" d="M196,486 L196,441 L261,441 L261,464 L242,464 L242,486 Z"></path>
+            <path class="lokaal" id="T13" d="M188,441 L188,386 L192,386 L192,369 L257,369 L257,441 Z"></path>
+            <path class="lokaal" id="T14" d="M236,351 L236,312 L257,312 L257,351 Z"></path>
+
+            <path class="other evt-woman" d="M15,351 L15,308 L48,308 L48,351 Z"></path>
+            <path class="other" d="M48,351 L48,323 L74,323 L74,351 Z"></path>
+            <path class="other" d="M74,351 L74,323 L48,323 L48,308 L107,308 L107,323 L81,323 L81,351 Z"></path>
+            <path class="other" d="M81,351 L81,323 L107,323 L107,351 Z"></path>
+            <path class="other evt-man" d="M107,351 L107,308 L139,308 L139,351 Z"></path>
+            <path class="other" d="M117,308 L117,251 L139,251 L139,308 Z"></path>
+            <path class="other" d="M117,251 L117,191 L139,191 L139,251 Z"></path>
+            <path class="other" d="M117,191 L117,171 L114,171 L114,150 L139,150 L139,191 Z"></path>
+            <path class="other evt-woman" d="M139,351 L139,284 L171,284 L171,317 L176,317 L176,328 L187,328 L187,351 Z"></path>
+            <path class="other" d="M187,351 L187,328 L176,328 L176,317 L198,317 L198,351 Z"></path>
+            <path class="other" d="M171,317 L171,284 L203,284 L203,317 Z"></path>
+            <path class="other evt-man" d="M198,351 L198,317 L203,317 L203,284 L236,284 L236,351 Z"></path>
+            <path class="lokaal" id="L1" d="M139,284 L139,141 L232,141 L232,284 Z"></path>
+            <path class="lokaal" id="L2" d="M36,308 L36,171 L117,171 L117,308 Z"></path>
+
+            <path class="stairs" d="M483,100 L486,100 L486,103 L489,103 L489,106 L492,106 L492,109 L495,109"></path>
+            <path class="stairs" d="M440,323 L443,323 L443,326 L446,326 L446,329 L449,329 L449,332 L452,332"></path>
+            <path class="stairs" d="M263,323 L266,323 L266,326 L269,326 L269,329 L272,329 L272,332 L275,332"></path>
+            <path class="stairsDark" d="M686,323 L689,323 L689,326 L692,326 L692,329 L695,329 L695,332 L698,332"></path>
+          </svg>
+
+          <svg id="jordanMap2" class="floorMap" viewBox="-100 -100 920 920" xmlns="http://www.w3.org/2000/svg" style="display: none">
+            <path id="bg" d="M0,0 L720,0 L720,720 L0,720"></path>
+
+            <path class="outline" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+            <path class="dark" d="M229,48 L325,48 L325,71 366,71 L366,48 L462,48 L462,94 L499,94 L501,70 L546,75 L543,95 L543,273 L702,273 L711,346 L703,346 L703,396 L656,401 L655,395 L612,401 L611,395 L568,400 L567,394 L523,400 L523,395 502,398 L504,420 L473,424 L455,427 L451,398 L313,398 L313,441 L325,441 L325,664 L196,664 L196,441 L188,441 L188,386 L192,386 L192,369 L73,369 L73,361 L37,361 L37,351 L15,351 L15,308 L36,308 L36,171 L114,171 L114,150 L139,150 L139,141 L232,141 L232,284 L236,284 L236,312 L257,312 L257,317 L415,317 L415,110 L229,110 Z"></path>
+
+            <!-- <path class="dark" d="M523,269 L660,269 L668,351 L660,351 L660,405 L621,413 L621,405 L582,413 L582,405 L544,413 L544,405 L505,413 L505,269 Z"></path>
+            <path class="dark" d="M483,70 L484,43 L524,50 L522,70 Z"></path>
+            <path class="dark" d="M486,410 L486,435 L460,439 L445,441 L442,410 Z"></path>
+            <path class="dark" d="M321,410 L321,457 L331,457 L331,707 L220,707 L220,457 L212,457 L212,377 L112,377 L112,369 L82,369 L82,358 L61,358 L61,308 L81,308 L81,157 L150,157 L150,135 L170,135 L170,119 L252,119 L252,313 L273,313 L273,319 Z"></path> -->
+
+            <path class="gang" d="M257,371 L257,317 L280,317 L280,344 L413,344 L413,317 L461,317 L461,273 L480,273 L480,139 L461,139 L461,110 L277,110 L277,94 L480,94 L480,116 L480,94 L499,94 L499,317 L502,317 L502,371 Z"></path>
+
+            <path class="lokaal" id="G1" d="M414,94 L414,48 L462,48 L462,94 Z"></path>
+            <path class="lokaal" id="G2" d="M366,94 L366,48 L414,48 L414,94 Z"></path>
+            <path class="lokaal" id="G3" d="M325,94 L325,71 L366,71 L366,94 Z"></path>
+            <path class="lokaal" id="G4" d="M277,94 L277,48 L325,48 L325,94 Z"></path>
+            <path class="lokaal" id="G5" d="M229,110 L229,48 L277,48 L277,110 Z"></path>
+
+            <path class="lokaal" id="N1" d="M415,273 L415,227 L480,227 L480,250 L461,250 L461,273 Z"></path>
+            <path class="lokaal" id="N1k" d="M461,273 L461,250 L480,250 L480,273 Z"></path>
+            <path class="lokaal" id="N2" d="M415,227 L415,183 L480,183 L480,227 Z"></path>
+            <path class="lokaal" id="N3" d="M415,183 L415,139 L480,139 L480,183 Z"></path>
+            <path class="lokaal" id="N4" d="M415,139 L415,110 L461,110 L461,139 Z"></path>
+            <path class="lokaal" id="N5" d="M499,139 L499,94 L543,94 L543,139 Z"></path>
+            <path class="lokaal" id="N6" d="M499,183 L499,139 L543,139 L543,183 Z"></path>
+            <path class="lokaal" id="N7" d="M499,227 L499,183 L543,183 L543,227 Z"></path>
+            <path class="lokaal" id="N8" d="M499,273 L499,227 L543,227 L543,273 Z"></path>
+            <path class="lokaal" id="N9" d="M499,317 L499,273 L543,273 L543,317 Z"></path>
+
+            <path class="other bathroom woman" d="M415,273 L415,294 L461,294 L461,273 Z"></path>
+            <path class="other bathroom man" d="M415,317 L415,294 L461,294 L461,317 Z"></path>
+
+            <path class="bathroom" d="M398,344 L398,317 L413,317 L413,344 Z"></path>
+
+            <path class="lokaal" id="D1" d="M457,398 L457,371 L502,371 L502,398 Z"></path>
+            <path class="lokaal" id="D2" d="M413,398 L413,371 L457,371 L457,398 Z"></path>
+            <path class="lokaal" id="D3" d="M368,398 L368,371 L413,371 L413,398 Z"></path>
+            <path class="lokaal" id="D4" d="M346,398 L346,371 L368,371 L368,398 Z"></path>
+            <path class="lokaal" id="D5" d="M324,398 L324,371 L346,371 L346,398 Z"></path>
+            <path class="lokaal" id="D6" d="M280,398 L280,371 L324,371 L324,398 Z"></path>
+            <path class="lokaal" id="D7" d="M257,398 L257,371 L280,371 L280,398 Z"></path>
+            <path class="lokaal" id="D8" d="M280,344 L280,317 L324,317 L324,344 Z"></path>
+            <path class="lokaal" id="D9" d="M324,344 L324,317 L346,317 L346,344 Z"></path>
+            <path class="lokaal" id="D10" d="M346,344 L346,317 L368,317 L368,344 Z"></path>
+            <path class="lokaal" id="D11" d="M368,344 L368,317 L398,317 L398,344 Z"></path>
+            <path class="lokaal" id="D12" d="M502,398 L502,352 L531,352 L531,399 L523,400 L523,395 Z"></path>
+            <path class="other" d="M502,352 L502,337 L531,337 L531,352 Z"></path>
+            <path class="lokaal" id="D13" d="M502,337 L502,317 L531,317 L531,337 Z"></path>
+
+            <path class="stairs" d="M483,100 L486,100 L486,103 L489,103 L489,106 L492,106 L492,109 L495,109"></path>
+            <path class="stairs" d="M440,323 L443,323 L443,326 L446,326 L446,329 L449,329 L449,332 L452,332"></path>
+            <path class="stairs" d="M263,323 L266,323 L266,326 L269,326 L269,329 L272,329 L272,332 L275,332"></path>
+          </svg>
+        </div>
+
+        <div id="settingsMenu">
+          <span id="pensumSpan"></span>
+          <div id="daySelector">
+            <a id="maBtn" class="dayBtn">Maandag</a>
+            <a id="woBtn" class="dayBtn">Woensdag</a>
+            <a id="doBtn" class="dayBtn">Donderdag</a>
+            <a id="vrBtn" class="dayBtn">Vrijdag</a>
+
+            <div class="radioButtonSettings">
+              <input type="radio" name="keuze" id="kz-1" />
+              <label for="kz-1">1e keuze</label>
+              <input type="radio" name="keuze" id="kz-2" />
+              <label for="kz-2">2e keuze</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="floorMenu">
+          <input type="radio" name="floor" id="floor2" value="2" />
+          <label for="floor2" class="floorLabel">1</label>
+
+          <input type="radio" name="floor" id="floor1" value="1" checked />
+          <label for="floor1" class="floorLabel">0</label>
+
+          <input type="radio" name="floor" id="floor0" value="0" />
+          <label for="floor0" class="floorLabel">-1</label>
+        </div>
+
+        <div id="roomInfo">
+          <p id="roomName"></p>
+          <p id="textSpacer1" class="textSpacer">///&nbsp;</p>
+          <p id="roomSubject"></p>
+          <p id="textSpacer2" class="textSpacer">///&nbsp;</p>
+          <p id="roomTeacher"></p>
+        </div>
+      </div>
+
+      <div id="table" style="display: none">
+        <a id="tableBtn2">⌗</a>
+        <div id="vakkenTable">
+          <div id="legenda">
+            <span>Eerste Keuze</span>
+            <span>Tweede Keuze</span>
+          </div>
+          <table></table>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      const MIN_WIDTH = 800;
+
+      const sidebar = document.getElementById("sidebar");
+      const sidebarCancel = document.getElementById("sidebarCancel");
+
+      // Start zelf aanpassen
+
+      var metadata = {
+        pensum: 1,
+        versie: "v1-2",
+        bron: "https://example.com",
+      };
+
+      var eersteKeuzesCSV = `
+ma,A1,Ab,ne,1
+vr,A2,Cd,du,1
+`;
+
+      var tweedeKeuzesCSV = `
+wo,A2,Bc,fa,2
+`;
+
+      var extraKeuzesCSV = `
+do,schaken,Cd,du,1
+`;
+
+      var medewerkers = {
+        Ab: "Jan Abcoude",
+        Bc: "Cornelis Borculo",
+        Cd: "Hendrik Coevorden",
+        De: "Peter Deurningen",
+      };
+
+      var tabel = ["Cd-du", "Bc-fa", "Ab-ne"];
+
+      var vakken = {
+        du: "Duits",
+        fa: "Frans",
+        ne: "Nederlands",
+      };
+
+      // Stop zelf aanpassen
+
+      var vakkenChecked = {};
+
+      var eersteKeuzes = {};
+      var tweedeKeuzes = {};
+      var extraKeuzes = {};
+
+      var actieveMoment = "1";
+      var actieveDag = "ma";
+
+      Object.filter = (obj, predicate) =>
+        Object.keys(obj)
+          .filter((key) => predicate(obj[key], key))
+          .reduce((res, key) => {
+            res[key] = obj[key];
+            return res;
+          }, {});
+
+      function parseCSV(csv) {
+        const data = {};
+        const rows = csv.split("\n");
+
+        rows.forEach((row) => {
+          const [day, room, person, subject, time] = row.trim().split(",");
+
+          if (!data[day]) {
+            data[day] = {};
+          }
+
+          if (!data[day][room]) {
+            data[day][room] = { person: [], subject: [], time: [] };
+          }
+
+          data[day][room].person.push(person);
+          data[day][room].subject.push(subject);
+          data[day][room].time.push(time);
+        });
+
+        return data;
+      }
+
+      function today() {
+        const currentDate = new Date();
+        const currentDayOfWeek = currentDate.getDay();
+        const daysOfWeek = ["ma", "ma", "wo", "wo", "do", "vr", "ma"];
+        return daysOfWeek[currentDayOfWeek];
+      }
+
+      function setDayButtons(day = actieveDag) {
+        const dayButtons = document.querySelectorAll(".dayBtn");
+        dayButtons.forEach((button) => {
+          if (button.id === `${day}Btn`) {
+            button.classList.add("currentDay");
+          } else {
+            button.classList.remove("currentDay");
+          }
+        });
+      }
+
+      function setMomentButtons(kz = actieveMoment) {
+        document.getElementById("kz-1").checked = kz == "1" ? true : false;
+        document.getElementById("kz-2").checked = kz == "2" ? true : false;
+      }
+
+      function getKeuzesByTime(day = actieveDag, moment = actieveMoment) {
+        const keuzes = moment == "1" ? eersteKeuzes : moment == "2" ? tweedeKeuzes : {};
+        return keuzes[actieveDag];
+      }
+
+      function updateLokalen() {
+        document.querySelectorAll(".lokaal").forEach((path) => path.classList.remove("keuze"));
+
+        const alleKeuzes = getKeuzesByTime();
+        if (!alleKeuzes) return;
+        const selectedKeuzes = Object.filter(alleKeuzes, (elem, key) => (vakkenChecked[elem["subject"]] && !(key === "Staula")) || (vakkenChecked[key] && key === "Staula"));
+
+        for (let kz in selectedKeuzes) {
+          if (!document.getElementById(kz)) continue;
+          document.getElementById(kz).classList.add("keuze");
+        }
+
+        // check keuzes on each floor
+        for (let i = 0; i < 3; i++) {
+          var floorToCheck = document.getElementById(`jordanMap${i}`);
+          var lokalenMetKeuze = floorToCheck.querySelectorAll(".keuze");
+          if (lokalenMetKeuze.length > 0) {
+            document.querySelector(`#floorMenu > label[for="floor${i}"]`).classList.add("activeKeuzes");
+          } else {
+            document.querySelector(`#floorMenu > label[for="floor${i}"]`).classList.remove("activeKeuzes");
+          }
+        }
+      }
+
+      function updateTabel() {
+        const tableElem = document.querySelector("#vakkenTable > table");
+
+        tableElem.innerHTML = "";
+
+        var lastSubject = "";
+
+        for (let row in tabel) {
+          const doc = tabel[row].split("-")[0];
+          const vak = tabel[row].split("-")[1];
+
+          if (lastSubject !== vak) {
+            lastSubject = vak;
+
+            const subjectRow = document.createElement("tr");
+            subjectRow.innerHTML = `<td colspan="5">${vakken[vak]}</td>`;
+            tableElem.appendChild(subjectRow);
+
+            const daysRow = document.createElement("tr");
+            daysRow.classList.add("days");
+            daysRow.innerHTML = `<th></th><th>Maandag</th><th>Woensdag</th><th>Donderdag</th><th>Vrijdag</th>`;
+            tableElem.appendChild(daysRow);
+          }
+
+          const newRow = document.createElement("tr");
+          newRow.id = tabel[row];
+
+          const td = document.createElement("td");
+          newRow.appendChild(td.cloneNode());
+          newRow.appendChild(td.cloneNode());
+          newRow.appendChild(td.cloneNode());
+          newRow.appendChild(td.cloneNode());
+          newRow.appendChild(td.cloneNode());
+
+          newRow.children[0].textContent = doc;
+          newRow.children[0].title = medewerkers[doc];
+
+          tableElem.appendChild(newRow);
+        }
+
+        const keuzes = [eersteKeuzes, tweedeKeuzes, extraKeuzes];
+
+        for (let keuzeLijst in keuzes) {
+          for (let dag in keuzes[keuzeLijst]) {
+            for (let kz in keuzes[keuzeLijst][dag]) {
+              const lokaal = kz;
+              const docent = keuzes[keuzeLijst][dag][kz]["person"][0];
+              const vak = keuzes[keuzeLijst][dag][kz]["subject"][0];
+              const tijd = keuzes[keuzeLijst][dag][kz]["time"][0];
+
+              const dagNaarIndex = {
+                ma: 1,
+                wo: 2,
+                do: 3,
+                vr: 4,
+              };
+
+              const targetTr = document.getElementById(`${docent}-${vak}`);
+              if (!targetTr) continue;
+              const targetTd = targetTr.children[dagNaarIndex[dag]];
+
+              var span;
+
+              if (tijd == "2") {
+                span = document.createElement("span");
+                span.classList.add("tweede");
+                span.textContent = lokaal;
+              } else {
+                span = document.createElement("span");
+                span.classList.add("eerste");
+                span.textContent = lokaal;
+              }
+
+              if (lokaal.length > 4) span.classList.add("long");
+
+              if (targetTd.childElementCount !== 0) {
+                const sep = document.createElement("span");
+                sep.classList.add("sep");
+                sep.textContent = " | ";
+
+                targetTd.appendChild(sep);
+              }
+
+              targetTd.appendChild(span);
+            }
+          }
+        }
+      }
+
+      function updateQuantities() {
+        // clear all current values
+        document.querySelectorAll(`#vakkenList .quantitySpan`).forEach((span) => {
+          span.textContent = "0";
+          span.parentElement.classList.add("quantityZero");
+        });
+
+        const keuzesNu = getKeuzesByTime();
+
+        for (let keuze in keuzesNu) {
+          var quantitySpan;
+          if (keuze === "Staula") {
+            quantitySpan = document.querySelector(`#vakkenList .quantitySpan[data-vak="Staula"]`);
+          } else {
+            const vak = keuzesNu[keuze]["subject"];
+            quantitySpan = document.querySelector(`#vakkenList .quantitySpan[data-vak="${vak}"]`);
+          }
+
+          if (!quantitySpan) continue;
+          var currentValue = parseInt(quantitySpan.textContent);
+          if (!currentValue) currentValue = 0;
+          currentValue += 1;
+          quantitySpan.textContent = `${currentValue}`;
+
+          quantitySpan.parentElement.classList.remove("quantityZero");
+        }
+      }
+
+      function showKeuzeInfo(lokaal, day = actieveDag, moment = actieveMoment) {
+        clearKeuzeInfo();
+
+        const alleKeuzes = getKeuzesByTime(day, moment);
+        const keuzesOpMoment = Object.filter(alleKeuzes, (elem, key) => (vakkenChecked[elem["subject"]] && !(key === "Staula")) || (vakkenChecked[key] && key === "Staula"));
+        if (!keuzesOpMoment[lokaal]) return;
+
+        const selectedKeuze = keuzesOpMoment[lokaal];
+
+        if (lokaal == "Staula") {
+          document.getElementById("textSpacer1").style.display = "inline";
+        } else {
+          document.getElementById("textSpacer1").style.display = "inline";
+          document.getElementById("textSpacer2").style.display = "inline";
+        }
+
+        document.getElementById("roomName").textContent = lokaal;
+
+        if (lokaal != "Staula") document.getElementById("roomSubject").textContent = vakken[selectedKeuze["subject"]];
+
+        document.getElementById("roomTeacher").textContent = medewerkers[selectedKeuze["person"]];
+      }
+
+      function clearKeuzeInfo() {
+        document.getElementById("roomName").textContent = "";
+        document.getElementById("roomSubject").textContent = "";
+        document.getElementById("roomTeacher").textContent = "";
+        document.getElementById("textSpacer1").style.display = "none";
+        document.getElementById("textSpacer2").style.display = "none";
+      }
+
+      function changeFloor(floor) {
+        switch (floor) {
+          case -1:
+            document.getElementById("jordanMap0").style.display = "block";
+            document.getElementById("jordanMap1").style.display = "none";
+            document.getElementById("jordanMap2").style.display = "none";
+            break;
+          case 0:
+            document.getElementById("jordanMap0").style.display = "none";
+            document.getElementById("jordanMap1").style.display = "block";
+            document.getElementById("jordanMap2").style.display = "none";
+            break;
+          case 1:
+            document.getElementById("jordanMap0").style.display = "none";
+            document.getElementById("jordanMap1").style.display = "none";
+            document.getElementById("jordanMap2").style.display = "block";
+            break;
+        }
+
+        drawRoomText();
+      }
+
+      function drawRoomText() {
+        // clear all text
+        document.querySelectorAll(".floorMap").forEach((map) => {
+          map.querySelectorAll("text").forEach((textElement) => textElement.parentNode.removeChild(textElement));
+        });
+
+        // draw new text
+        const lokaalPaths = document.querySelectorAll(".lokaal, #conciërge, .man, .woman");
+
+        lokaalPaths.forEach((room) => {
+          const bbox = room.getBBox();
+          const centerX = bbox.x + bbox.width / 2;
+          const centerY = bbox.y + bbox.height / 2;
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          if (room.classList.contains("man")) {
+            text.textContent = "♂";
+          } else if (room.classList.contains("woman")) {
+            text.textContent = "♀";
+          } else {
+            text.textContent = room.id;
+          }
+
+          text.setAttribute("x", centerX);
+          text.setAttribute("y", centerY);
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("alignment-baseline", "middle");
+
+          if (room.classList.contains("other")) text.classList.add("other");
+
+          // Manual offsets
+          if (room.id == "Mediatheek") {
+            text.setAttribute("y", centerY - 37);
+          } else if (room.id == "T12" || room.id == "T11" || room.id == "T10" || room.id == "T9" || room.id == "T8") {
+            text.setAttribute("x", centerX - 7);
+          }
+
+          const initialFontSize = 18;
+          text.setAttribute("font-size", initialFontSize);
+
+          text.style.userSelect = "none";
+          text.style.pointerEvents = "none";
+
+          room.parentNode.appendChild(text);
+
+          const roomWidth = bbox.width;
+          const roomHeight = bbox.height;
+          const textWidth = text.getBBox().width;
+          const textHeight = text.getBBox().height;
+
+          const margin = 4;
+
+          if (textWidth + margin > roomWidth || textHeight + margin > roomHeight) {
+            const scaleWidth = roomWidth / (textWidth + margin);
+            const scaleHeight = roomHeight / (textHeight + margin);
+            const scaleFactor = Math.min(scaleWidth, scaleHeight);
+            let adjustedFontSize = initialFontSize * scaleFactor;
+
+            if (adjustedFontSize > initialFontSize) {
+              adjustedFontSize = initialFontSize;
+            }
+
+            text.setAttribute("font-size", adjustedFontSize);
+          }
+        });
+      }
+
+      async function init() {
+        // set actieveMoment and actieveDag
+        actieveDag = today();
+        setDayButtons();
+        setMomentButtons();
+
+        // load vakken
+        // var response = await fetch(VAKKEN_URI);
+        // vakken = await response.json();
+
+        const vakkenList = document.getElementById("vakkenList");
+
+        for (let vak in vakken) {
+          const labelOuter = document.createElement("label");
+
+          const bracketOpen = document.createElement("span");
+          bracketOpen.textContent = "[";
+          bracketOpen.classList.add("quantityBracket");
+
+          const quantityValue = document.createElement("span");
+          quantityValue.classList.add("quantitySpan");
+          quantityValue.setAttribute("data-vak", vak);
+
+          const bracketClose = document.createElement("span");
+          bracketClose.textContent = "]";
+          bracketClose.classList.add("quantityBracket");
+
+          const vakName = document.createElement("span");
+          vakName.textContent = vakken[vak];
+          vakName.classList.add("vakName");
+
+          const labelInner = document.createElement("label");
+          labelInner.classList.add("switch");
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.checked = true;
+          input.setAttribute("data-vak", vak);
+          vakkenChecked[vak] = true;
+          input.addEventListener("click", function () {
+            vakkenChecked[this.getAttribute("data-vak")] = this.checked ? true : false;
+            updateLokalen();
+          });
+
+          const slider = document.createElement("span");
+          slider.classList.add("slider");
+
+          labelInner.appendChild(input);
+          labelInner.appendChild(slider);
+          labelOuter.appendChild(bracketOpen);
+          labelOuter.appendChild(quantityValue);
+          labelOuter.appendChild(bracketClose);
+          labelOuter.appendChild(vakName);
+          labelOuter.appendChild(labelInner);
+
+          vakkenList.appendChild(labelOuter);
+        }
+
+        // vakken select buttons
+        document.getElementById("selectAllVakken").addEventListener("click", () => {
+          for (let vak in vakken) {
+            vakkenChecked[vak] = true;
+            vakkenList.querySelector(`input[data-vak="${vak}"]`).checked = true;
+          }
+
+          updateLokalen();
+        });
+        document.getElementById("deselectAllVakken").addEventListener("click", () => {
+          for (let vak in vakken) {
+            vakkenChecked[vak] = false;
+            vakkenList.querySelector(`input[data-vak="${vak}"]`).checked = false;
+          }
+
+          updateLokalen();
+        });
+
+        // load metadata
+        // response = await fetch(METADATA_URI);
+        // const metadata = await response.json();
+        if (metadata.bron) {
+          document.getElementById("pensumSpan").innerHTML = `Pensum ${metadata.pensum} <span style="opacity: 0.67; text-decoration: none; color: var(--mooie-text-color)">(<a href="${metadata.bron}" target="_blank" style="color: var(--mooie-text-color); text-decoration: underline 1px dashed var(--mooie-text-color); ">${metadata.versie}</a>)</span>`;
+        } else {
+          document.getElementById("pensumSpan").innerHTML = `Pensum ${metadata.pensum} <span style="opacity: 0.67; text-decoration: none; color: var(--mooie-text-color)">(${metadata.versie})</span>`;
+        }
+
+        // load medewerkers
+        // response = await fetch(MEDEWERKERS_URI);
+        // medewerkers = await response.json();
+
+        // load tabel
+        // response = await fetch(TABEL_URI);
+        // tabel = await response.json();
+
+        // load keuzeroosters
+        // response = await fetch(EERSTE_KEUZE_URI);
+        // var responseText = await response.text();
+        eersteKeuzes = await parseCSV(eersteKeuzesCSV);
+
+        // response = await fetch(TWEEDE_KEUZE_URI);
+        // responseText = await response.text();
+        tweedeKeuzes = await parseCSV(tweedeKeuzesCSV);
+
+        // response = await fetch(EXTRA_KEUZE_URI);
+        // responseText = await response.text();
+        extraKeuzes = await parseCSV(extraKeuzesCSV);
+
+        updateQuantities();
+        updateLokalen();
+        drawRoomText();
+        updateTabel();
+        clearKeuzeInfo();
+      }
+
+      //~ panzoom setup
+      var element = document.getElementById("movableMap");
+      const panzoom = Panzoom(element, {
+        maxScale: 4,
+        minScale: 1,
+        contain: "outside",
+        step: 0.5,
+      });
+      element.parentElement.addEventListener("wheel", panzoom.zoomWithWheel, { passive: false });
+      if (document.getElementById("resetPanzoom")) {
+        document.getElementById("resetPanzoom").addEventListener("click", function () {
+          panzoom.reset({ force: true });
+        });
+      }
+
+      // stop zooming when trying to scroll in the sidebar
+      const overlay = document.getElementById("sidebar");
+      overlay.addEventListener("wheel", (e) => {
+        e.stopPropagation();
+      });
+
+      //~ setup buttons
+      document.getElementById("burgerMenuBtn").addEventListener("click", function () {
+        if (sidebar.style.display == "none") {
+          sidebar.style.display = "block";
+          if (window.innerWidth < MIN_WIDTH) sidebarCancel.style.display = "block";
+        } else {
+          sidebar.style.display = "none";
+          sidebarCancel.style.display = "none";
+        }
+      });
+      document.getElementById("tableBtn").addEventListener("click", function () {
+        const tableView = document.getElementById("table");
+        if (tableView.style.display == "none") {
+          tableView.style.display = "block";
+          document.getElementById("map").classList.remove("full");
+          document.getElementById("map").classList.add("small");
+        } else {
+          tableView.style.display = "none";
+          document.getElementById("map").classList.add("full");
+          document.getElementById("map").classList.remove("small");
+        }
+      });
+      document.getElementById("tableBtn2").addEventListener("click", function () {
+        const tableView = document.getElementById("table");
+        if (tableView.style.display == "none") {
+          tableView.style.display = "block";
+          document.getElementById("map").classList.remove("full");
+          document.getElementById("map").classList.add("small");
+        } else {
+          tableView.style.display = "none";
+          document.getElementById("map").classList.add("full");
+          document.getElementById("map").classList.remove("small");
+        }
+      });
+      document.getElementById("sidebarCancel").addEventListener("click", function () {
+        if (sidebar.style.display == "none") {
+          sidebar.style.display = "block";
+          if (window.innerWidth < MIN_WIDTH) sidebarCancel.style.display = "block";
+        } else {
+          sidebar.style.display = "none";
+          sidebarCancel.style.display = "none";
+        }
+      });
+      document.querySelectorAll(".dayBtn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          actieveDag = btn.id.replace("Btn", "");
+          setDayButtons();
+          updateLokalen();
+          updateQuantities();
+          clearKeuzeInfo();
+        });
+      });
+      document.getElementById("kz-1").addEventListener("click", function () {
+        actieveMoment = "1";
+        setMomentButtons();
+        updateLokalen();
+        updateQuantities();
+      });
+      document.getElementById("kz-2").addEventListener("click", function () {
+        actieveMoment = "2";
+        setMomentButtons();
+        updateLokalen();
+        updateQuantities();
+      });
+      document.getElementById("floor0").addEventListener("click", function () {
+        changeFloor(-1);
+      });
+      document.getElementById("floor1").addEventListener("click", function () {
+        changeFloor(0);
+      });
+      document.getElementById("floor2").addEventListener("click", function () {
+        changeFloor(1);
+      });
+      document.querySelectorAll(".lokaal").forEach((lokaal) => {
+        lokaal.addEventListener("click", function () {
+          showKeuzeInfo(this.id);
+        });
+      });
+
+      init();
+    </script>
+  </body>
+</html>
